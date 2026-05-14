@@ -1,4 +1,5 @@
-#include <SPIFFS.h>
+#include <LittleFS.h>
+#include <IRremote.hpp>
 #include <WebServer.h>
 #include <WiFi.h>
 #include <ArduinoOTA.h>
@@ -7,8 +8,8 @@ const char* ssid = "Famferber";
 const char* password = "12943781k";
 WebServer server(80);
 void setup() {
-  Serial.begin(115200);
 
+  Serial.begin(115200);
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
 
@@ -16,9 +17,7 @@ void setup() {
     delay(5000);
     ESP.restart();
   }
-
   ArduinoOTA.setHostname("ARCA-ESP32");
-
   ArduinoOTA.onStart([]() {
     Serial.println("Iniciando OTA...");
   });
@@ -36,18 +35,15 @@ void setup() {
   });
   ArduinoOTA.begin();
 
-  Serial.println("OTA listo");
   Serial.println(WiFi.localIP());
-  if (!SPIFFS.begin(true)) {
-        Serial.println("Error montando SPIFFS");
+  if (!LITTLEFS.begin(true)) {
+        Serial.println("Error montando LittleFS");
         return;
     }
-
-    Serial.println("SPIFFS montado correctamente");
-    server.serveStatic("/", SPIFFS, "/index.html");
-    server.serveStatic("/style.css", SPIFFS, "/style.css");
-    server.serveStatic("/script.js", SPIFFS, "/script.js");
-
+    Serial.println("LittleFS montado correctamente");
+    server.serveStatic("/", LITTLEFS, "/index.html");
+    server.serveStatic("/style.css", LITTLEFS, "/style.css");
+    server.serveStatic("/script.js", LITTLEFS, "/script.js");
     server.begin();
 }
 
